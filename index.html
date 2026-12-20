@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>知页 · 文档检索</title><link rel="stylesheet" href="/assets/workspace.css"></head>
+<body>
+<header>
+ <div class="brand"><svg width="28" height="28" viewBox="0 0 30 30" fill="none"><path fill="#2455D9" d="M2 4h10l3 3 3-3h10v21H18l-3 2-3-2H2z"/><path d="M15 8v15M6 10h5M6 14h5M19 10h5M19 14h5M19 18h3" stroke="white" stroke-width="1.7"/></svg>知页</div>
+<nav><button data-tab="search">知识检索</button><button data-tab="library">文档库</button><button data-tab="records">检索记录</button></nav>
+<button id="dev" class="plain" data-icon="chart" aria-label="开发者视图" title="开发者视图" data-tab="review"></button><button id="add" class="primary" data-icon="plus">导入资料</button>
+</header>
+<div class="shell">
+<aside id="side">
+
+ <div class="filter"><span data-icon="search"></span><input id="filter" placeholder="搜索名称、编号" aria-label="筛选文档"></div>
+ <div class="row sideTitle"><b id="count">文档</b><select id="status" aria-label="文件状态"><option value="">全部状态</option><option>有效</option><option>已失效</option><option>未生效</option><option>未标注</option></select></div>
+ <div id="docs"></div>
+ <div class="sidefoot" id="sidefoot">制度为公开模拟资料，仅供评测</div>
+</aside>
+<main id="main">
+<section id="search">
+<div class="row top"><h1>知识检索</h1><button id="clear" class="plain" data-icon="plus">新检索</button></div>
+
+<form id="query"><div class="searchbar"><span data-icon="search"></span>
+ <textarea id="q" required rows="1" maxlength="250" placeholder="输入问题或文件编号…" aria-label="检索问题"></textarea><button id="go" class="primary">检索</button></div>
+ <div class="tools"> <div class="space"><span data-icon="box"></span><select id="space" aria-label="知识库"><option value="bank">制度示例库</option><option value="personal">我的资料库</option></select></div><label class="scope"><span data-icon="stack"></span><select id="scope" aria-label="检索范围"></select></label>
+ <label id="when" title="未选日期时自动识别问题中的年月日，否则按当前有效版本核对"><span data-icon="calendar"></span><span id="dateText">自动日期</span><input type="date" id="at" aria-label="适用日期"></label><button type="button" id="resetDate" hidden aria-label="清除日期">×</button>
+<button type="button" class="plain" id="advanced">高级检索 ⌄</button></div> <div id="modes" hidden><button type="button" class="on" data-mode="ask">问答</button><button type="button" data-mode="literal">查找原文</button><button type="button" data-mode="overview">文档概览</button></div></form>
+ <div id="message" role="status"></div><div id="out"></div><div id="examples"></div><div class="meta" id="disclaimer"></div>
+</section>
+<section id="records" hidden><div class="row"><h1>检索记录</h1><button id="erase">清除记录</button></div><div class="row historyTools"><select id="saved"><option>全部记录</option><option>仅收藏</option></select><button id="download">导出记录</button></div><p class="meta">本机浏览器保存最近 80 条提问和收藏，重新打开时按最新资料检索。</p><div id="entries"></div></section>
+<section id="library" hidden><div class="row"><h1>文档库</h1><button id="browse">筛选</button><select id="libspace"><option value="bank">制度示例库</option><option value="personal">我的资料库</option></select></div><p id="libraryNote"></p><div class="tablewrap"><table><thead><tr><th>名称</th><th>版本</th><th>状态</th><th>页数</th><th>操作</th></tr></thead><tbody id="docRows"></tbody></table></div></section>
+<section id="review" hidden><div class="row"><h1>开发者视图</h1><span class="meta">Bank RAG Benchmark</span></div>
+ <details><summary>最近一次检索详情</summary><div id="trace">尚无检索</div></details><h2>检索评测</h2><p>100 份模拟制度 · 450 道题 · 仅核对来源文档编号，未评判生成答案是否准确。</p>
+ <div class="row" id="evalFilters"><select id="split" aria-label="评测分组"></select><select id="miss" aria-label="筛选结果"><option value="">所有结果</option><option value="first">首条未命中</option><option value="complete">未找全</option><option value="cited">回答引用未找全</option></select></div>
+ <div id="numbers"></div><p class="meta">新版最多保留 5 份候选文件（含备查），纯向量按前 5 份不同文件评估。旧版通常只返回 1 份。点击题目可复查。</p>
+ <div class="tablewrap"><table><thead><tr><th>题目</th><th>指定来源</th><th>新版候选</th><th>实际引用</th></tr></thead><tbody id="evalRows"></tbody></table></div>
+</section>
+</main>
+<section id="reader">
+ <div class="row readerTop"><b data-icon="book">原文核对</b><button class="icon" id="closeReader" aria-label="收起原文" data-icon="close"></button></div>
+ <div id="sourceHead"></div><div class="row pages"><button id="prev" aria-label="上一页" data-icon="left"></button><span id="pageN"></span><button id="next" aria-label="下一页" data-icon="right"></button><a id="pdf" target="_blank" rel="noopener" data-icon="external">原始 PDF</a></div>
+ <div id="paper"><div id="paperText"></div></div><div class="readerFoot"><button id="restrict" data-icon="scope">只查此文档</button><button id="overview" data-icon="book">查看概览</button></div>
+</section>
+</div>
+<dialog id="importDialog"><form method="dialog" class="row"><h2>导入到我的资料库</h2><button aria-label="关闭" class="icon" data-icon="close"></button></form>
+ <p>文件只在本机解析。支持可复制文字的 PDF、TXT 和 Markdown，每份不超过 10 MB、200 页、10 万字符。</p>
+ <label class="pick">选择一个或多个文件<input id="file" type="file" accept=".pdf,.md,.txt" multiple></label>
+ <details><summary>或粘贴文本</summary><input id="noteName" placeholder="笔记标题"><textarea id="note" rows="5" placeholder="输入正文"></textarea></details>
+ <div id="importResult" role="status"></div><div class="row modalFoot"><button id="upload" class="primary">开始导入</button></div></dialog>
+<div id="toast" role="status" hidden></div><script src="/assets/workspace.js"></script></body></html>
